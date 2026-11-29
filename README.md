@@ -133,3 +133,5 @@ arianet baas functions deploy note-stats
 **Local development:** `npm i && cp .env.example .env` (fill in the URL and anon key from the panel's «API Keys و اتصال»), then `npm run dev`. `npm run build` type-checks the app and the functions and builds `dist`.
 
 All API calls go through a small dependency-free client in [`src/lib/arianet`](src/lib/arianet), one file per API. Documentation: [docs.ariaservice.net/baas](https://docs.ariaservice.net/baas/overview). License: [MIT](LICENSE).
+
+**Live demo:** https://arianet-notes-demo.site.arianet.app
