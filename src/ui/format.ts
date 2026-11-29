@@ -27,31 +27,16 @@ export function faRelative(iso: string): string {
   return faDate(iso)
 }
 
-/** Persian and Arabic digits to Latin ones (for phone numbers and codes typed on a Persian keyboard). */
-export function latinDigits(text: string): string {
-  return text
-    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-}
-
-/** An Iranian mobile number (09…, 9…, +989…, 00989…) as typed, or null when it is not one. */
-export function normalizeIranMobile(input: string): string | null {
-  const digits = latinDigits(input).replace(/[\s\-()]/g, '')
-  const match = /^(?:\+98|0098|98|0)?(9\d{9})$/.exec(digits)
-  return match ? `0${match[1]}` : null
-}
-
 const AUTH_MESSAGES: Record<string, string> = {
   invalid_credentials: 'ایمیل یا رمز درست نیست.',
   email_not_confirmed: 'ایمیل هنوز تأیید نشده است. لینک ایمیل تأیید را باز کنید.',
   user_already_exists: 'با این ایمیل قبلاً حساب ساخته شده است؛ وارد شوید.',
   weak_password: 'رمز ضعیف است. رمز طولانی‌تری انتخاب کنید.',
   signup_disabled: 'ثبت‌نام در این برنامه بسته است.',
-  otp_expired: 'کد نادرست است یا مهلتش تمام شده است.',
-  over_sms_send_rate_limit: 'کمی صبر کنید و دوباره کد بخواهید.',
   over_email_send_rate_limit: 'کمی صبر کنید و دوباره امتحان کنید.',
   over_request_rate_limit: 'درخواست‌ها زیاد بود. کمی بعد دوباره امتحان کنید.',
-  phone_provider_disabled: 'ورود با پیامک برای این Project روشن نیست.',
+  anonymous_provider_disabled: 'ورود مهمان برای این Project روشن نیست.',
+  email_provider_disabled: 'ورود با ایمیل برای این Project روشن نیست.',
   validation_failed: 'اطلاعات واردشده درست نیست.',
   network_error: 'اتصال برقرار نشد. اینترنت را بررسی کنید.',
   sign_in_required: 'برای این کار وارد شوید.',

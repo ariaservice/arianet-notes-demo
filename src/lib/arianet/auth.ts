@@ -4,7 +4,8 @@ import { BaasError, request } from './http'
 export interface User {
   id: string
   email?: string
-  phone?: string
+  /** True for a guest made by signInAnonymously(). */
+  is_anonymous?: boolean
   user_metadata?: Record<string, unknown>
 }
 
@@ -14,12 +15,6 @@ export interface Session {
   refresh_token: string
   expires_at: number
   user: User
-}
-
-/** What POST /auth/v1/otp answers: where the code went and how long it is valid. */
-export interface OtpSent {
-  channel: 'sms' | 'email'
-  expires_in: number
 }
 
 /** GET /auth/v1/settings: the sign-in methods this project has turned on. */
@@ -51,8 +46,8 @@ function toSession(t: TokenResponse): Session {
 
 /**
  * Auth over the documented HTTP API (https://docs.ariaservice.net/baas/auth-api): sign-up and
- * sign-in with email and password, one-time SMS codes, the email link's return, refresh and
- * sign-out. The session is kept in localStorage and shared between the tabs of the site.
+ * sign-in with email and password, guest (anonymous) sign-in, the email link's return, refresh
+ * and sign-out. The session is kept in localStorage and shared between the tabs of the site.
  */
 export class Auth {
   private session: Session | null = null
@@ -112,20 +107,15 @@ export class Auth {
     return this.store(toSession(answer))
   }
 
-  /** Sends a one-time code by SMS. Iranian numbers may be written 09… or +989…. */
-  sendSmsCode(phone: string): Promise<OtpSent> {
-    return request<OtpSent>(`${this.url}/auth/v1/otp`, {
+  /**
+   * Signs in as a guest: POST /auth/v1/signup with no credentials makes an anonymous user (when
+   * the project has `anonymous_enabled`) and answers its session. Nothing is sent by email or SMS.
+   */
+  async signInAnonymously(): Promise<Session> {
+    const answer = await request<TokenResponse>(`${this.url}/auth/v1/signup`, {
       method: 'POST',
       headers: this.headers(),
-      body: JSON.stringify({ phone, create_user: true })
-    })
-  }
-
-  async verifySmsCode(phone: string, token: string): Promise<Session> {
-    const answer = await request<TokenResponse>(`${this.url}/auth/v1/verify`, {
-      method: 'POST',
-      headers: this.headers(),
-      body: JSON.stringify({ type: 'sms', phone, token })
+      body: JSON.stringify({})
     })
     return this.store(toSession(answer))
   }

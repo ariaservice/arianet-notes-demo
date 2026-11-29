@@ -383,6 +383,17 @@ textarea {
   cursor: default;
 }
 
+/* The public demo's notice under the top bar */
+.demo-banner {
+  background: color-mix(in srgb, var(--warning) 14%, var(--surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--warning) 35%, var(--border));
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.8;
+  padding: 10px 0;
+  text-align: center;
+}
+
 /* Cards and forms */
 .card {
   background: var(--surface);
@@ -453,12 +464,6 @@ textarea {
   line-height: 1.9;
 }
 
-.otp-input {
-  letter-spacing: 0.4em;
-  font-size: 20px !important;
-  text-align: center !important;
-}
-
 .hint {
   font-size: 12px;
   color: var(--muted);
@@ -492,31 +497,20 @@ textarea {
   margin-top: 4px;
 }
 
-.tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  margin-top: 16px;
-  padding: 4px;
-  background: var(--surface-2);
-  border-radius: var(--radius-sm);
-}
-
-.tab {
-  min-height: 38px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 4px;
   color: var(--muted);
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
+  font-size: 13px;
 }
 
-.tab[aria-selected='true'] {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border);
 }
 
 /* Signed-out layout */

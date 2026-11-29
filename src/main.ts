@@ -45,6 +45,15 @@ function header(): HTMLElement {
   )
 }
 
+/** The public demo keeps nothing: arianet/config.toml deletes notes and images after 10 minutes. */
+function demoBanner(): HTMLElement {
+  return h(
+    'div',
+    { class: 'demo-banner', role: 'note' },
+    h('div', { class: 'container' }, h('strong', {}, 'نسخهٔ نمایشی:'), ' همهٔ یادداشت‌ها و تصاویر ۱۰ دقیقه بعد کاملاً حذف می‌شوند.')
+  )
+}
+
 function footer(): HTMLElement {
   return h(
     'footer',
@@ -81,7 +90,7 @@ function renderUser(session: Session | null): void {
   if (!session) {
     return
   }
-  const who = session.user.email || session.user.phone || 'حساب شما'
+  const who = session.user.email || (session.user.is_anonymous ? 'مهمان' : 'حساب شما')
   const out = h('button', { type: 'button', class: 'btn btn-small btn-ghost' }, icon('logout'), 'خروج')
   out.addEventListener('click', async () => {
     out.disabled = true
@@ -119,6 +128,7 @@ async function start(): Promise<void> {
   root.replaceChildren(
     h('a', { class: 'skip-link', href: '#main' }, 'رفتن به محتوای اصلی'),
     header(),
+    demoBanner(),
     h('main', { id: 'main', tabindex: -1 }),
     footer(),
     h('div', { id: 'toasts', class: 'toasts', 'aria-live': 'polite' })

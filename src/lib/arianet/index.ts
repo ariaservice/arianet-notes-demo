@@ -18,7 +18,7 @@ import { Rest } from './rest'
 import { Storage } from './storage'
 
 export { BaasError } from './http'
-export type { Session, User, OtpSent, AuthSettings } from './auth'
+export type { Session, User, AuthSettings } from './auth'
 export type { RealtimeStatus, RowChange } from './realtime'
 
 export class BaasClient {

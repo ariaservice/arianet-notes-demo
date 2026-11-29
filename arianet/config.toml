@@ -3,16 +3,19 @@
 # not name is touched or deleted. Reference: https://docs.ariaservice.net/baas/git
 #
 # Secrets never go in this file: set them in the console (Auth providers, Function secrets).
+#
+# This is the public demo (https://arianet-notes-demo.site.arianet.app): anyone can use it, so it
+# signs in guests only and keeps nothing. The template, ariaservice/arianet-baas-starter, signs in
+# with email and password.
 
 [auth]
-email_enabled = true
+# Guests only: «ورود به‌عنوان مهمان» makes a temporary (anonymous) account in one click. Email and
+# phone sign-in are off, so nobody can use this project to send emails or text messages (the
+# /auth/v1/otp, /signup and /recover endpoints refuse them too, not only the app).
+anonymous_enabled = true
+email_enabled = false
+phone_enabled = false
 disable_signup = false
-anonymous_enabled = false
-# Sign-in with a one-time SMS code is on by default on plans that include SMS. The app asks
-# /auth/v1/settings and shows the «کد پیامکی» tab only when the project has it.
-#
-# Where links in sign-up and password emails return to. Put your production site here once you
-# know it (previews of other branches are allowed automatically):
 site_url = "https://arianet-notes-demo.site.arianet.app"
 redirect_urls = ["https://arianet-notes-demo.site.arianet.app/*"]
 
@@ -27,3 +30,19 @@ allowed_mime_types = ["image/png", "image/jpeg", "image/webp", "image/gif"]
 # valid token of this project reach the code.
 [functions.note-stats]
 verify_jwt = true
+
+# Deletes the demo's old images (through the Storage API) and guest accounts. It takes no input
+# and deletes only what is past its time, so it needs no token; it reads the service key from its
+# environment («Service key in functions» is on for this project).
+[functions.demo-cleanup]
+verify_jwt = false
+
+# Nothing is kept: notes go 10 minutes after they are made (migrations/0004_demo_cleanup.sql) ...
+[cron.demo-notes-cleanup]
+schedule = "* * * * *"
+sql = "select public.demo_delete_old_notes(interval '10 minutes');"
+
+# ... and so do their images; guest accounts go after an hour.
+[cron.demo-files-cleanup]
+schedule = "* * * * *"
+http = { url = "https://tsnnz9f0lsz6flvru0fb.baas.arianet.app/functions/v1/demo-cleanup", method = "POST", timeout_ms = 10000 }

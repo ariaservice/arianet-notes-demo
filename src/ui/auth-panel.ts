@@ -1,90 +1,75 @@
 import { baas } from '../notes'
 import { h, icon, toast } from './dom'
-import { errorMessage, faNumber, latinDigits, normalizeIranMobile } from './format'
+import { errorMessage } from './format'
 
-type Method = 'email' | 'phone'
+/** The sign-in methods the project has on, as GET /auth/v1/settings reports them. */
+interface Methods {
+  email: boolean
+  guest: boolean
+}
 
 /**
- * The sign-in card: email and password (sign in or create an account) and, when the project has
- * SMS, a one-time code sent to an Iranian mobile number. A successful sign-in changes the session,
- * and main.ts switches to the notes.
+ * The sign-in card. It shows what the project has turned on (GET /auth/v1/settings): email and
+ * password (sign in or create an account) and, when anonymous sign-ins are on
+ * (`anonymous_enabled` in arianet/config.toml), a guest button that makes a temporary account
+ * without sending any email or message. A successful sign-in changes the session, and main.ts
+ * switches to the notes.
  */
 export function authPanel(): HTMLElement {
   const card = h('section', { class: 'card auth-card', 'aria-labelledby': 'auth-title' })
-  let method: Method = 'email'
-  let phoneAvailable = false
+  const body = h('div', { class: 'auth-body', role: 'group', 'aria-labelledby': 'auth-title', 'aria-busy': 'true' }, h('p', { class: 'muted' }, 'در حال آماده‌سازی…'))
 
-  const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'روش ورود' })
-  const body = h('div', { class: 'auth-body' })
+  card.append(h('h2', { id: 'auth-title', class: 'card-title' }, 'ورود به یادداشت‌ها'), body)
 
-  function renderTabs(): void {
-    tabs.replaceChildren()
-    if (!phoneAvailable) {
-      tabs.hidden = true
-      return
+  const render = (methods: Methods): void => {
+    body.removeAttribute('aria-busy')
+    const parts: HTMLElement[] = []
+    if (methods.guest) {
+      parts.push(guestForm())
     }
-    tabs.hidden = false
-    const items: [Method, string][] = [
-      ['email', 'ایمیل و رمز'],
-      ['phone', 'کد پیامکی']
-    ]
-    for (const [key, label] of items) {
-      const selected = key === method
-      tabs.appendChild(
-        h(
-          'button',
-          {
-            type: 'button',
-            role: 'tab',
-            class: 'tab',
-            id: `tab-${key}`,
-            'aria-selected': String(selected),
-            'aria-controls': 'auth-panel',
-            tabindex: selected ? 0 : -1,
-            onclick: () => {
-              method = key
-              render()
-            },
-            onkeydown: (e: Event) => {
-              const k = (e as KeyboardEvent).key
-              if (k === 'ArrowLeft' || k === 'ArrowRight') {
-                method = method === 'email' ? 'phone' : 'email'
-                render()
-                document.getElementById(`tab-${method}`)?.focus()
-              }
-            }
-          },
-          label
-        )
-      )
+    if (methods.guest && methods.email) {
+      parts.push(h('p', { class: 'divider', role: 'separator' }, h('span', {}, 'یا')))
     }
+    if (methods.email) {
+      parts.push(h('p', { class: 'muted' }, 'حساب ندارید؟ همین‌جا در چند ثانیه بسازید.'), emailForm())
+    }
+    if (parts.length === 0) {
+      parts.push(h('p', { class: 'muted' }, 'هیچ روش ورودی برای این Project روشن نیست. در arianet/config.toml یکی را روشن کنید.'))
+    }
+    body.replaceChildren(...parts)
   }
 
-  function render(): void {
-    renderTabs()
-    body.replaceChildren(method === 'email' ? emailForm() : phoneForm())
-    body.setAttribute('role', phoneAvailable ? 'tabpanel' : 'group')
-    body.setAttribute('aria-labelledby', phoneAvailable ? `tab-${method}` : 'auth-title')
-  }
-
-  card.append(
-    h('h2', { id: 'auth-title', class: 'card-title' }, 'ورود به یادداشت‌ها'),
-    h('p', { class: 'muted' }, 'حساب ندارید؟ همین‌جا در چند ثانیه بسازید.'),
-    tabs,
-    h('div', { id: 'auth-panel' }, body)
-  )
-  render()
-
-  // Show the SMS tab only when the project has phone sign-in on (plans with SMS).
   baas.auth
     .settings()
-    .then((s) => {
-      phoneAvailable = Boolean(s.external?.phone)
-      render()
-    })
-    .catch(() => undefined)
+    .then((s) => render({ email: s.external?.email !== false, guest: s.external?.anonymous_users === true }))
+    // Without the settings, offer email and password, which every project has by default.
+    .catch(() => render({ email: true, guest: false }))
 
   return card
+}
+
+/** One click: POST /auth/v1/signup with no credentials makes an anonymous user and signs it in. */
+function guestForm(): HTMLElement {
+  const submit = h('button', { type: 'button', class: 'btn btn-primary btn-block' }, 'ورود به‌عنوان مهمان')
+  const error = formError()
+  submit.addEventListener('click', async () => {
+    busy(submit, true, 'ورود به‌عنوان مهمان')
+    showError(error, null)
+    try {
+      await baas.auth.signInAnonymously()
+      toast('با یک حساب مهمان وارد شدید.')
+    } catch (err) {
+      showError(error, errorMessage(err))
+      busy(submit, false, 'ورود به‌عنوان مهمان')
+    }
+  })
+  return h(
+    'div',
+    { class: 'form' },
+    h('p', { class: 'muted' }, 'بدون ایمیل و رمز، با یک حساب موقت امتحان کنید.'),
+    error,
+    submit
+  )
 }
 
 function field(label: string, input: HTMLInputElement, hint?: string): HTMLElement {
@@ -180,98 +165,4 @@ function emailForm(): HTMLElement {
     }
   })
   return form
-}
-
-function phoneForm(): HTMLElement {
-  const wrap = h('div', {})
-  let phone = ''
-  let timer: number | undefined
-
-  function askNumber(): void {
-    window.clearInterval(timer)
-    const input = h('input', { id: 'phone', type: 'tel', required: true, autocomplete: 'tel', dir: 'ltr', inputmode: 'tel', placeholder: '09121234567', value: phone })
-    const submit = h('button', { type: 'submit', class: 'btn btn-primary btn-block' }, 'ارسال کد')
-    const error = formError()
-    const form = h('form', { class: 'form', novalidate: true }, field('شمارهٔ موبایل', input, 'مثل ۰۹۱۲۱۲۳۴۵۶۷؛ رقم فارسی هم پذیرفته می‌شود.'), error, submit)
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault()
-      const normalized = normalizeIranMobile(input.value)
-      if (!normalized) {
-        showError(error, 'شمارهٔ موبایل ایران را به شکل ۰۹… وارد کنید.')
-        input.focus()
-        return
-      }
-      busy(submit, true, 'ارسال کد')
-      try {
-        const sent = await baas.auth.sendSmsCode(normalized)
-        phone = normalized
-        askCode(sent.expires_in)
-      } catch (err) {
-        showError(error, errorMessage(err))
-        busy(submit, false, 'ارسال کد')
-      }
-    })
-    wrap.replaceChildren(form)
-    input.focus()
-  }
-
-  function askCode(expiresIn: number): void {
-    const input = h('input', { id: 'otp', type: 'text', required: true, autocomplete: 'one-time-code', dir: 'ltr', inputmode: 'numeric', maxlength: 10, class: 'otp-input' })
-    const submit = h('button', { type: 'submit', class: 'btn btn-primary btn-block' }, 'تأیید و ورود')
-    const resend = h('button', { type: 'button', class: 'link-btn', disabled: true }, '')
-    const change = h('button', { type: 'button', class: 'link-btn', onclick: askNumber }, 'تغییر شماره')
-    const error = formError()
-    const form = h(
-      'form',
-      { class: 'form', novalidate: true },
-      h('p', { class: 'muted' }, 'کد پیامک‌شده به ', h('bdi', { dir: 'ltr' }, phone), ' را وارد کنید.'),
-      field('کد تأیید', input),
-      error,
-      submit,
-      h('p', { class: 'switch' }, resend, ' · ', change)
-    )
-
-    // One code per number per 60 seconds; the code itself is valid for expires_in seconds.
-    let wait = Math.min(60, expiresIn)
-    const tick = (): void => {
-      resend.disabled = wait > 0
-      resend.textContent = wait > 0 ? `ارسال دوباره تا ${faNumber(wait)} ثانیهٔ دیگر` : 'ارسال دوبارهٔ کد'
-      wait -= 1
-    }
-    tick()
-    window.clearInterval(timer)
-    timer = window.setInterval(() => (wait >= 0 ? tick() : window.clearInterval(timer)), 1000)
-
-    resend.addEventListener('click', async () => {
-      try {
-        const sent = await baas.auth.sendSmsCode(phone)
-        toast('کد دوباره فرستاده شد.')
-        askCode(sent.expires_in)
-      } catch (err) {
-        showError(error, errorMessage(err))
-      }
-    })
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault()
-      const code = latinDigits(input.value).replace(/\D/g, '')
-      if (code.length < 4) {
-        showError(error, 'کد را کامل وارد کنید.')
-        input.focus()
-        return
-      }
-      busy(submit, true, 'تأیید و ورود')
-      try {
-        await baas.auth.verifySmsCode(phone, code)
-        window.clearInterval(timer)
-      } catch (err) {
-        showError(error, errorMessage(err))
-        busy(submit, false, 'تأیید و ورود')
-      }
-    })
-    wrap.replaceChildren(form)
-    input.focus()
-  }
-
-  askNumber()
-  return wrap
 }
