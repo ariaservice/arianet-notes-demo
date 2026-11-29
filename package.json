@@ -1,0 +1,24 @@
+{
+  "name": "arianet-baas-starter",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A small, complete Persian notes app on Arianet BaaS: auth, database with row level security, storage, realtime and a function, deployed with Git.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.functions.json"
+  },
+  "dependencies": {
+    "vazirmatn": "33.0.3"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

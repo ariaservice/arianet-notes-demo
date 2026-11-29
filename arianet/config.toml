@@ -1,0 +1,29 @@
+# Declarative settings of the project, applied by «Git و Deploy» on every production deployment.
+# Only the settings named here are compared with the project and changed; nothing the file does
+# not name is touched or deleted. Reference: https://docs.ariaservice.net/baas/git
+#
+# Secrets never go in this file: set them in the console (Auth providers, Function secrets).
+
+[auth]
+email_enabled = true
+disable_signup = false
+anonymous_enabled = false
+# Sign-in with a one-time SMS code is on by default on plans that include SMS. The app asks
+# /auth/v1/settings and shows the «کد پیامکی» tab only when the project has it.
+#
+# Where links in sign-up and password emails return to. Put your production site here once you
+# know it (previews of other branches are allowed automatically):
+# site_url = "https://my-notes.site.arianet.app"
+# redirect_urls = ["https://my-notes.site.arianet.app/*"]
+
+# Images attached to notes. Private: files are read through short-lived signed links, and the
+# policies in migrations/0002_note_images_policies.sql keep every user inside their own folder.
+[storage.buckets.note-images]
+public = false
+file_size_limit = 5242880
+allowed_mime_types = ["image/png", "image/jpeg", "image/webp", "image/gif"]
+
+# The text statistics function called from the note editor. verify_jwt: only requests carrying a
+# valid token of this project reach the code.
+[functions.note-stats]
+verify_jwt = true
