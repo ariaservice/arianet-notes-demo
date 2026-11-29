@@ -13,8 +13,8 @@ anonymous_enabled = false
 #
 # Where links in sign-up and password emails return to. Put your production site here once you
 # know it (previews of other branches are allowed automatically):
-# site_url = "https://my-notes.site.arianet.app"
-# redirect_urls = ["https://my-notes.site.arianet.app/*"]
+site_url = "https://arianet-notes-demo.site.arianet.app"
+redirect_urls = ["https://arianet-notes-demo.site.arianet.app/*"]
 
 # Images attached to notes. Private: files are read through short-lived signed links, and the
 # policies in migrations/0002_note_images_policies.sql keep every user inside their own folder.
