@@ -130,6 +130,10 @@ arianet baas functions deploy note-stats
 - **Function تازه:** یک پوشه در `arianet/functions/<name>/index.ts` بسازید. Secretها را در پنل تعریف کنید، هرگز در Repository.
 - **کتابخانهٔ کلاینت:** APIها با کتابخانه‌های کلاینت سازگار رایج هم کار می‌کنند؛ نمونه‌کد اتصال در بخش «API Keys و اتصال» پنل هست.
 
+## ساخت با دستیار هوش مصنوعی
+
+دستیارهای هوش مصنوعی (Claude Code، ChatGPT، Cursor و …) قواعد این Repository را از [`AGENTS.md`](AGENTS.md) می‌خوانند (Claude Code از طریق [`CLAUDE.md`](CLAUDE.md))؛ تفاوت‌های نسخهٔ نمایشی (فقط مهمان و پاک‌سازی خودکار) هم در همان فایل آمده است. راهنما: [ساخت با هوش مصنوعی روی آریانت](https://docs.ariaservice.net/baas/build-with-ai)
+
 ## مستندات
 
 - [Git و Deploy](https://docs.ariaservice.net/baas/git) · [Sites](https://docs.ariaservice.net/baas/sites) · [شروع سریع](https://docs.ariaservice.net/baas/quickstart)
@@ -157,5 +161,7 @@ arianet baas functions deploy note-stats
 **This repository is the public demo** (https://arianet-notes-demo.site.arianet.app): guests only (no email or SMS is ever sent), notes and images are deleted after 10 minutes and guest accounts after an hour, as described below. Start your own app from [arianet-baas-starter](https://github.com/ariaservice/arianet-baas-starter).
 
 **Optional, for a public demo:** sign in as guests only (`anonymous_enabled = true`, `email_enabled = false`, `phone_enabled = false`), delete old notes with a SQL function run by a `[cron]` job, and delete old images and guest users through the Storage and Auth admin APIs from a Function that a `[cron.<name>.http]` job calls; deleting `storage.objects` rows with SQL alone leaves the files behind. [arianet-notes-demo](https://github.com/ariaservice/arianet-notes-demo) does exactly this.
+
+**Building with an AI assistant:** [`AGENTS.md`](AGENTS.md) (read by Claude Code through [`CLAUDE.md`](CLAUDE.md)) gives assistants the repository's deploy rules and this demo's guest-only, self-cleaning specifics; see [Build with AI on Arianet](https://docs.ariaservice.net/en/baas/build-with-ai).
 
 All API calls go through a small dependency-free client in [`src/lib/arianet`](src/lib/arianet), one file per API. Documentation: [docs.ariaservice.net/baas](https://docs.ariaservice.net/baas/overview). License: [MIT](LICENSE).
