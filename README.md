@@ -6,7 +6,7 @@
 
 ![صفحهٔ ورود و معرفی برنامهٔ یادداشت‌ها](docs/screenshot.jpg)
 
-> **این Repository نسخهٔ نمایشی عمومی است:** [arianet-notes-demo.site.arianet.app](https://arianet-notes-demo.site.arianet.app). برای شروع پروژهٔ خودتان از قالب [arianet-baas-starter](https://github.com/ariaservice/arianet-baas-starter) استفاده کنید.
+> **این Repository کد نسخهٔ نمایشی عمومی است.** نسخهٔ میزبانی‌شدهٔ آن دیگر در دسترس نیست و کد فقط برای مطالعه نگه داشته شده است. برای شروع پروژهٔ خودتان از قالب [arianet-baas-starter](https://github.com/ariaservice/arianet-baas-starter) استفاده کنید.
 >
 > تفاوت‌های نسخهٔ نمایشی با قالب، چون همه می‌توانند از آن استفاده کنند:
 >
@@ -158,7 +158,7 @@ arianet baas functions deploy note-stats
 
 **Local development:** `npm i && cp .env.example .env` (fill in the URL and anon key from the panel's «API Keys و اتصال»), then `npm run dev`. `npm run build` type-checks the app and the functions and builds `dist`.
 
-**This repository is the public demo** (https://arianet-notes-demo.site.arianet.app): guests only (no email or SMS is ever sent), notes and images are deleted after 10 minutes and guest accounts after an hour, as described below. Start your own app from [arianet-baas-starter](https://github.com/ariaservice/arianet-baas-starter).
+**This repository holds the code of the public demo.** The hosted demo is no longer online; the code is kept for reference. It is guests only (no email or SMS is ever sent), notes and images are deleted after 10 minutes and guest accounts after an hour, as described below. Start your own app from [arianet-baas-starter](https://github.com/ariaservice/arianet-baas-starter).
 
 **Optional, for a public demo:** sign in as guests only (`anonymous_enabled = true`, `email_enabled = false`, `phone_enabled = false`), delete old notes with a SQL function run by a `[cron]` job, and delete old images and guest users through the Storage and Auth admin APIs from a Function that a `[cron.<name>.http]` job calls; deleting `storage.objects` rows with SQL alone leaves the files behind. [arianet-notes-demo](https://github.com/ariaservice/arianet-notes-demo) does exactly this.
 
