@@ -16,8 +16,8 @@ When this file and the docs disagree, the docs win; tell the user.
 
 ## This repository is the public demo
 
-This is **arianet-notes-demo**, the live public demo at https://arianet-notes-demo.site.arianet.app,
-deployed from `main` to its own project. It differs from the template
+This is **arianet-notes-demo**, the code of the public demo. The hosted demo is no longer online;
+the code is kept for reference. It differs from the template
 ([arianet-baas-starter](https://github.com/ariaservice/arianet-baas-starter)) on purpose; keep these
 differences unless the maintainers ask otherwise:
 

@@ -4,7 +4,7 @@
 #
 # Secrets never go in this file: set them in the console (Auth providers, Function secrets).
 #
-# This is the public demo (https://arianet-notes-demo.site.arianet.app): anyone can use it, so it
+# This is the public demo (the hosted copy is no longer online): anyone could use it, so it
 # signs in guests only and keeps nothing. The template, ariaservice/arianet-baas-starter, signs in
 # with email and password.
 
